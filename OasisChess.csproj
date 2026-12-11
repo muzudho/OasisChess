@@ -4,9 +4,12 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
-    <Version>0.1.0</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.2.0</Version>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="tests/**/*.cs;artifacts/**/*.cs" />
+    <None Update="local-app.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
   </ItemGroup>
 </Project>

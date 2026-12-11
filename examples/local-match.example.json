@@ -1,0 +1,6 @@
+{
+  "white": { "name": "Blik 白", "executable": "C:/Engines/KifuwarabeChessBlik/KifuwarabeChessBlik.exe", "arguments": "", "options": { "MaxDepth": "5" } },
+  "black": { "name": "Blik 黒", "executable": "C:/Engines/KifuwarabeChessBlik/KifuwarabeChessBlik.exe", "arguments": "" },
+  "moveMilliseconds": 1000,
+  "maxPlies": 512
+}

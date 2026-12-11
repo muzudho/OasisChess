@@ -2,3 +2,14 @@ bin/
 obj/
 .vs/
 *.user
+artifacts/
+docs/owner-*/
+.idea/
+*.suo
+.env
+.env.*
+*.local.json
+*.log
+*.pfx
+*.pem
+*.key

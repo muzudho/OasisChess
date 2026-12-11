@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.0",
+  "minimumGameOasisVersion": "4.6.0",
+  "id": "io.github.muzudho.oasischess.local-match",
+  "title": "チェスローカルマッチ",
+  "caption": "UCI エンジンと対局、またはエンジン同士のチェスを観戦",
+  "executable": "OasisChess.exe"
+}

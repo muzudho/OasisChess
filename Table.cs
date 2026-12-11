@@ -20,6 +20,14 @@ sealed class Table
     internal string Board=>Current.Board;
     Move[] legal=new Position().Legal().ToArray();
     string result="";
+    public bool IsEngineMatch { get; set; }
+    public bool HumanAllowed { get; set; }
+    public string MatchNotice { get; set; } = "";
+    public string Players { get; set; } = "";
+    public string? MatchResult { get; set; }
+    public Action<Move>? HumanMoved { get; set; }
+    public Action? StopRequested { get; set; }
+    public void ApplyEngineMove(Move move) { Seek(moves.Count); Commit(move, false); }
     int View(int square)=>flip?63-square:square;
     int FirstRow=>Math.Max(0,(ply-1)/2-10);
     public void Seek(int index)
@@ -42,6 +50,7 @@ sealed class Table
             case "End": Seek(moves.Count); break;
             case "Escape": Seek(ply); break;
             case "N":
+                if(IsEngineMatch){ if(MatchResult is not null)break; if(confirm){StopRequested?.Invoke();confirm=false;}else confirm=true;break; }
                 if(confirm || moves.Count==0){states.RemoveRange(1,moves.Count);notes.Clear();moves.Clear();Seek(0);}
                 else confirm=true;
                 break;
@@ -61,6 +70,7 @@ sealed class Table
             return;
         }
         if(confirm){Seek(ply);return;}
+        if(IsEngineMatch && !HumanAllowed) return;
         if(options.Length>0)
         {
             if(x>=230 && x<582 && y>=356 && y<444) Commit(options[(x-230)/88]);
@@ -73,10 +83,11 @@ sealed class Table
         if(options.Length==1) Commit(options[0]);
         else if(options.Length==0) selected=selected!=square && legal.Any(m=>m.From==square)?square:-1;
     }
-    void Commit(Move m)
+    void Commit(Move m,bool human=true)
     {
         var next=Current.Play(m);
         notes.Add(Current.Notation(m,legal,next));moves.Add(m);states.Add(next);Seek(ply+1);
+        if(human) HumanMoved?.Invoke(m);
     }
 
     static Color C(string hex)=>ColorTranslator.FromHtml("#"+hex);
@@ -160,9 +171,11 @@ sealed class Table
         Label("G A M E   O A S I S",816,51,14,gold,false,serif);
         Label("Oasis Chess",813,95,44,cream,false,serif);
         Box(814,134,312,52,"213D33");
-        using(var disc=new SolidBrush(C(Current.White?"FFF4DA":"101310"))) g.FillEllipse(disc,830,149,22,22);
-        Label(result!=""?result:ply<moves.Count?$"棋譜を確認中   {ply} / {moves.Count}":(Current.White?"白の手番":"黒の手番")+(Current.Check?"   王手":""),865,160,18,cream,false,"Yu Gothic UI",true);
+        if(MatchResult is null)using(var disc=new SolidBrush(C(Current.White?"FFF4DA":"101310"))) g.FillEllipse(disc,830,149,22,22);
+        string? matchResultLabel=MatchResult switch{"1-0"=>"対局終了：白の勝ち","0-1"=>"対局終了：黒の勝ち","1/2-1/2"=>"対局終了：引き分け","*"=>"対局終了：中断・エラー",_=>null};
+        Label(matchResultLabel??(result!=""?result:ply<moves.Count?$"棋譜を確認中   {ply} / {moves.Count}":(Current.White?"白の手番":"黒の手番")+(Current.Check?"   王手":"")),MatchResult is null?865:830,160,18,cream,false,"Yu Gothic UI",true);
         Label("棋譜",814,216,16,gold);Label("白",883,216,16,muted);Label("黒",1008,216,16,muted);
+        if(IsEngineMatch) Label(Players.Length>34?Players[..33]+"…":Players,814,192,13,muted);
         for(int row=0;row<12;row++)
         {
             int n=FirstRow+row,y=240+row*30;
@@ -184,7 +197,8 @@ sealed class Table
         }
         Box(814,706,148,49,"28463C");Box(974,706,152,49,"DDBA80");
         Label("盤を反転",888,730,17,cream,true);
-        Label(confirm?"もう一度で開始":"新しい対局",1050,730,17,"182B24",true,"Yu Gothic UI",true);
+        Label(IsEngineMatch?(MatchResult is not null?"対局終了":confirm?"もう一度で停止":"対局を停止"):(confirm?"もう一度で開始":"新しい対局"),1050,730,17,"182B24",true,"Yu Gothic UI",true);
+        if(IsEngineMatch) Label(MatchNotice.Length>26?MatchNotice[..25]+"…":MatchNotice,814,690,14,cream);
         return sheet;
     }
 }
