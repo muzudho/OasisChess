@@ -151,6 +151,7 @@ sealed class ChessWindow : Game
             table.HumanMoved=m=>{match.HumanMove(m);displayedMoves++;table.HumanAllowed=false;};
             if(previousNotice!=match.Status){table.MatchNotice=previousNotice=match.Status;dirty=true;}
             if(match.Result is not null && shutdown is null)shutdown=match.DisposeAsync().AsTask();
+            if(matchSmokeCapture is not null && match.Result is not null && shutdown?.IsCompleted==true)dirty=true;
         }
         var k=Keyboard.GetState(); var m=Mouse.GetState();
         if(IsActive)
