@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.muzudho.oasischess.connectors.local",
+  "displayName": "チェスローカル対局コネクター",
+  "version": "0.1.0",
+  "executable": "OasisChess.Connectors.Local.Host.exe",
+  "protocol": "CHESS",
+  "transport": "game-oasis.chess-stdio.v1",
+  "guiModule": { "apiVersion": 1, "assembly": "OasisChess.Connectors.Local.Gui.dll", "type": "OasisChess.Connectors.Local.Gui.LocalConnectorGuiModule" },
+  "capabilities": ["continuous-play", "stop", "pgn-records", "engine-options", "local-watch"],
+  "configuration": { "format": "json-file", "example": "settings.example.json", "localFileSuffix": ".local.json", "containsCredentials": false }
+}

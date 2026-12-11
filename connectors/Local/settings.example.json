@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "whiteId": "",
+  "blackId": "",
+  "moveMilliseconds": 1000,
+  "maxPlies": 512,
+  "maxGames": 0,
+  "swapColors": true,
+  "intervalSeconds": 1800,
+  "jitterSeconds": 120,
+  "outputDirectory": "C:/GameOasisData/OasisChess/Connector/Records"
+}

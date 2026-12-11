@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+#if !CHESS_CONNECTOR
 using GameOasis.Shared.LocalApplications;
+#endif
 
 namespace OasisChess;
 
@@ -9,6 +11,7 @@ sealed record EngineSpec(string Name, string Executable, string Arguments = "", 
     public override string ToString() => Name;
     public static string DataRoot => Environment.GetEnvironmentVariable("GAMEOASIS_DATA_DIRECTORY") is { Length: > 0 } root
         ? Path.GetFullPath(root) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "KifuwarabeGo2026");
+#if !CHESS_CONNECTOR
     public static List<EngineSpec> FromRequest(LocalApplicationRequest request)
     {
         // Unconfirmed engines can be selected; the UCI handshake is the authority.
@@ -20,6 +23,7 @@ sealed record EngineSpec(string Name, string Executable, string Arguments = "", 
         result.AddRange(compatible.Select(e => new EngineSpec(e.Name, e.Executable, e.Arguments, e.WorkingDirectory)));
         return result;
     }
+#endif
     public static List<EngineSpec> LoadCatalog(string root)
     {
         string path = Path.Combine(root, "GtpEngines", "gtp-engine-list.json");
@@ -35,8 +39,10 @@ sealed record EngineSpec(string Name, string Executable, string Arguments = "", 
 
 sealed record MatchSettings(EngineSpec? White, EngineSpec? Black, int MoveMilliseconds = 1000, int MaxPlies = 512, string? OutputDirectory = null);
 
+#if !CHESS_CONNECTOR
 static class Registration
 {
     public static void Register(string root) => new LocalApplicationCatalog(Path.Combine(root, "local-applications.local.json"))
         .Register(Path.Combine(AppContext.BaseDirectory, "local-app.json"));
 }
+#endif

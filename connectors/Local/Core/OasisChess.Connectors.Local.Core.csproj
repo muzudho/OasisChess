@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Version>0.1.0</Version><DefineConstants>$(DefineConstants);CHESS_CONNECTOR</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="../../../Position.cs;../../../LocalMatch.cs;../../../EngineSpec.cs;../../../UciClient.cs" LinkBase="Match" /></ItemGroup>
+</Project>

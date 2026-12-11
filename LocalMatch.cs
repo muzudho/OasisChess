@@ -22,6 +22,7 @@ sealed class LocalMatch : IAsyncDisposable
     public string Termination { get; private set; } = "";
     public string DirectoryPath { get; }
     public bool EnginesStopped { get; private set; }
+    public bool IsInitializing => !initialized && Result is null;
     public bool HumanTurn => initialized && Result is null && pending is null && Engine(Position.White) is null;
     EngineSpec? Engine(bool white) => white ? settings.White : settings.Black;
     public string Name(bool white) => Engine(white)?.Name ?? "あなた";

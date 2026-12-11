@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Version>0.1.0</Version></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/OasisChess.Connectors.Local.Core.csproj" />
+    <Reference Include="GameOasis.Shared"><HintPath>$(HostDirectory)/GameOasis.Shared.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GameOasis.Shared.Gui"><HintPath>$(HostDirectory)/GameOasis.Shared.Gui.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="StationeryUI"><HintPath>$(HostDirectory)/StationeryUI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="StationeryUI.MonoGame"><HintPath>$(HostDirectory)/StationeryUI.MonoGame.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework"><HintPath>$(HostDirectory)/MonoGame.Framework.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="RequireHostContracts" BeforeTargets="ResolveReferences"><Error Condition="!Exists('$(HostDirectory)/GameOasis.Shared.Gui.dll')" Text="Set -p:HostDirectory to a Game Oasis 4.6.1+ distribution directory." /></Target>
+</Project>

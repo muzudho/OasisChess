@@ -4,6 +4,8 @@
 
 ## チェスローカルマッチ
 
+プレイルームを開かずに連続対局する［チェスローカル対局コネクター］は [connectors/Local](connectors/Local/README.md) を参照してください。ロビーの［接続状況］から停止・観戦できます。
+
 1. [KifuwarabeChessBlik の Release](https://github.com/muzudho/KifuwarabeChessBlik/releases/tag/v0.1.0) の Windows x64 ZIP をフォルダーごと展開します。
 2. ゲームオアシスの［エンジン登録］で、展開した `KifuwarabeChessBlik.exe` を登録します。作業フォルダーは EXE のフォルダー、引数は空欄です。
 3. OasisChess の配布 ZIP を固定のフォルダーへ展開し、`Register-GameOasis.cmd` を実行します。手動なら、ゲームオアシスの［ローカルアプリ登録］で `local-app.json` を選択します。
