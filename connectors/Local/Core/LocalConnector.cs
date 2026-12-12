@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using GameOasis.Shared.GameRecords;
 
 namespace OasisChess.Connectors.Local;
 
@@ -34,6 +35,8 @@ public sealed record ConnectorSettings
         if (string.IsNullOrWhiteSpace(OutputDirectory) || !Path.IsPathFullyQualified(OutputDirectory)) throw new InvalidDataException("保存先は絶対パスで指定してください。");
         if (requireEngines && (White is null || Black is null || string.IsNullOrWhiteSpace(White.Executable) || string.IsNullOrWhiteSpace(Black.Executable))) throw new InvalidDataException("白黒の UCI エンジンを選んでください。");
     }
+    public bool PublishRecordFolders() => RecordFolderReportWriter.TryPublish("reports/oasischess-connector/record-folders.json",
+        [("default", "連続対局", OutputDirectory)]);
     public void Save(string path) { Validate(); Atomic(path, this); }
     internal static void Atomic<T>(string path, T value)
     {
@@ -76,6 +79,7 @@ public sealed class LocalConnector : IDisposable
     }
     async Task Run(ConnectorSettings settings, FileStream ownership, CancellationToken token)
     {
+        settings.PublishRecordFolders();
         LocalMatch? match = null; Exception? failure = null;
         string statePath = Path.Combine(settings.OutputDirectory, "connector-state.json");
         string fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { settings.White, settings.Black, settings.SwapColors, settings.MoveMilliseconds, settings.MaxPlies }, ConnectorSettings.Json))));

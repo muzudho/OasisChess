@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using GameOasis.Shared.LocalApplications;
+using GameOasis.Shared.GameRecords;
 using System.Text.Json;
 using Rectangle = Microsoft.Xna.Framework.Rectangle;
 using Color = Microsoft.Xna.Framework.Color;
@@ -38,9 +39,14 @@ sealed class ChessWindow : Game
             else System.Windows.Forms.MessageBox.Show(e.GetBaseException().Message,"OasisChess",System.Windows.Forms.MessageBoxButtons.OK,System.Windows.Forms.MessageBoxIcon.Error);
         }
     }
+    static bool ReportLocalFolders(string? directory = null, string? root = null) =>
+        RecordFolderReportWriter.TryPublish("reports/oasischess-local/record-folders.json",
+            [("default", "ローカル対局", directory ?? LocalMatch.DefaultRecordRoot)], root);
+
     static void Run(string[] args)
     {
         string? Option(string name) {int i=Array.IndexOf(args,name);return i>=0 && i+1<args.Length?args[i+1]:null;}
+        if (args is ["--report-record-folders"]) { Environment.ExitCode = ReportLocalFolders() ? 0 : 1; return; }
         if(Option("--capture-room") is {} captureRoom)
         {
             System.Windows.Forms.Application.EnableVisualStyles();
@@ -58,12 +64,15 @@ sealed class ChessWindow : Game
             {
                 settings=JsonSerializer.Deserialize<MatchSettings>(File.ReadAllText(Option("--config")??throw new ArgumentException("--config is required")),new JsonSerializerOptions(JsonSerializerDefaults.Web))??throw new FormatException("Empty match config");
                 if(settings.White is null || settings.Black is null)throw new ArgumentException("Headless matches require two engines");
+                ReportLocalFolders(settings.OutputDirectory, Option("--data-directory"));
                 if(args.Contains("--headless")){RunHeadless(settings).GetAwaiter().GetResult();return;}
             }
             else
             {
                 System.Windows.Forms.Application.EnableVisualStyles();
+                ReportLocalFolders(root: Option("--data-directory"));
                 settings=MatchSetup.Show(engines);if(settings is null)return;
+                ReportLocalFolders(settings.OutputDirectory, Option("--data-directory"));
             }
         }
         if(args.Contains("--check"))

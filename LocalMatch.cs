@@ -27,12 +27,14 @@ sealed class LocalMatch : IAsyncDisposable
     EngineSpec? Engine(bool white) => white ? settings.White : settings.Black;
     public string Name(bool white) => Engine(white)?.Name ?? "あなた";
     public int? ProcessId(bool white) => clients[white ? 0 : 1]?.ProcessId;
+    internal static string DefaultRecordRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OasisChess", "LocalMatch", "Records");
+
     public LocalMatch(MatchSettings settings)
     {
         if (settings.White is null && settings.Black is null) throw new ArgumentException("一方以上のエンジンを選んでください。");
         if (settings.MoveMilliseconds is < 1 or > 600000 || settings.MaxPlies is < 1 or > 10000) throw new ArgumentException("対局設定の範囲外です。");
         this.settings = settings;
-        DirectoryPath = Path.Combine(settings.OutputDirectory ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OasisChess", "LocalMatch", "Records"), started.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
+        DirectoryPath = Path.Combine(settings.OutputDirectory ?? DefaultRecordRoot, started.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(DirectoryPath);
         Save();
         pending = Task.Run(async () =>

@@ -6,6 +6,20 @@ if (args is ["--connector-info"])
     using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "connector.json")));
     Console.WriteLine(JsonSerializer.Serialize(json.RootElement)); return 0;
 }
+if (args is ["--report-record-folders", "--config", var config])
+{
+    try
+    {
+        var settings = ConnectorSettings.Load(Path.GetFullPath(config));
+        settings.Validate();
+        return settings.PublishRecordFolders() ? 0 : 1;
+    }
+    catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or JsonException or InvalidDataException)
+    {
+        Console.Error.WriteLine(error.Message);
+        return 1;
+    }
+}
 if (args is not ["--config", _]) { Console.Error.WriteLine("Usage: --connector-info | --config <settings.local.json>; stdin stop/EOF stops engines"); return 2; }
 using var connector = new LocalConnector();
 try

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs;artifacts/**/*.cs;connectors/**/*.cs" />
+    <Compile Include="../KifuwarabeGo2026/GameOasis.Shared/GameRecords/RecordFolderReportWriter.cs" Link="Integration/RecordFolderReportWriter.cs" />
     <None Update="local-app.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
   </ItemGroup>

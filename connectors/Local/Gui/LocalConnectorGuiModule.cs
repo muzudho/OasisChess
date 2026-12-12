@@ -34,7 +34,7 @@ public sealed class LocalConnectorGuiModule : IConnectorGuiModule, IDisposable
     {
         host = context;
         host.RegisterConnection(ConnectionId, Activity, connector.StopAsync, Dispose);
-        try { settings = ConnectorSettings.Load(settingsPath); settings.Validate(); }
+        try { settings = ConnectorSettings.Load(settingsPath); settings.Validate(); settings.PublishRecordFolders(); }
         catch (Exception e) when (e is not OutOfMemoryException) { message = "設定を確認してください: " + e.Message; }
     }
     ConnectorActivity Activity()

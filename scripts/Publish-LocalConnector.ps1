@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$HostDirectory, [string]$Destination='artifacts/OasisChess-Local-Connector-v0.1.0-win-x64')
+param([Parameter(Mandatory=$true)][string]$HostDirectory, [string]$Destination='artifacts/OasisChess-Local-Connector-v0.1.1-win-x64')
 $ErrorActionPreference='Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
 $repo=Split-Path $PSScriptRoot -Parent
@@ -25,7 +25,7 @@ Copy-Item -LiteralPath (Join-Path $pack 'LICENSE.TXT'),(Join-Path $pack 'THIRD-P
 $components=foreach($name in @('OasisChess.Connectors.Local.Host.dll','OasisChess.Connectors.Local.Core.dll','OasisChess.Connectors.Local.Gui.dll')){ @{file=$name;sha256=(Get-FileHash -LiteralPath (Join-Path $output $name) -Algorithm SHA256).Hash.ToLowerInvariant()} }
 $contracts=foreach($name in @('GameOasis.Shared.dll','GameOasis.Shared.Gui.dll')){ @{file=$name;sha256=(Get-FileHash -LiteralPath (Join-Path $hostRoot $name) -Algorithm SHA256).Hash.ToLowerInvariant()} }
 $commit=git -C $repo rev-parse HEAD
-@{schemaVersion=1;version='0.1.0';sourceCommit=$commit;hostContracts=$contracts;components=$components;selfContained=$true} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'BUILD-INFO.json') -Encoding utf8
+@{schemaVersion=1;version='0.1.1';sourceCommit=$commit;hostContracts=$contracts;components=$components;selfContained=$true} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'BUILD-INFO.json') -Encoding utf8
 if(Get-ChildItem -LiteralPath $output -Recurse -File | Where-Object {$_.Name -like '*.local.json' -or $_.Extension -in @('.pdb','.log','.bak','.dmp')}){throw 'Private/debug files must not be packaged'}
 if(Test-Path -LiteralPath ($output+'.zip')){throw 'ZIP already exists'}
 Compress-Archive -Path (Join-Path $output '*') -DestinationPath ($output+'.zip')

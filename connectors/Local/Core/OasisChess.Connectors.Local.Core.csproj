@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Version>0.1.0</Version><DefineConstants>$(DefineConstants);CHESS_CONNECTOR</DefineConstants></PropertyGroup>
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Version>0.1.1</Version><DefineConstants>$(DefineConstants);CHESS_CONNECTOR</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="../../../../KifuwarabeGo2026/GameOasis.Shared/GameRecords/RecordFolderReportWriter.cs" Link="Integration/RecordFolderReportWriter.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../../Position.cs;../../../LocalMatch.cs;../../../EngineSpec.cs;../../../UciClient.cs" LinkBase="Match" /></ItemGroup>
 </Project>

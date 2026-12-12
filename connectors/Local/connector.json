@@ -1,8 +1,9 @@
 {
+  "gameRecordFolders": { "relativeTo": "lobbyData", "file": "reports/oasischess-connector/record-folders.json" },
   "schemaVersion": 1,
   "id": "io.github.muzudho.oasischess.connectors.local",
   "displayName": "チェスローカル対局コネクター",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "executable": "OasisChess.Connectors.Local.Host.exe",
   "protocol": "CHESS",
   "transport": "game-oasis.chess-stdio.v1",

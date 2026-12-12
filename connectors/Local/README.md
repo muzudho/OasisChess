@@ -1,4 +1,4 @@
-# チェスローカル対局コネクター v0.1.0
+# チェスローカル対局コネクター v0.1.1
 
 ゲームオアシス 4.6.1 以降で動く外部コネクターです。OasisRenju の構成を参考に、プレイルームのウィンドウを開かずに UCI エンジン同士の連続対局を行います。
 
@@ -37,3 +37,9 @@ dotnet run --project connectors/Local/Checks -c Release -p:HostDirectory=<GameOa
 コアと標準入出力ホストは GUI に依存せず、単独でもビルドできます。標準入出力ホストの `--connector-info` は登録情報を１行の JSON で返します。`--config <JSON>` は `white` / `black` に `name`, `executable`, `arguments`, `workingDirectory`, `options` を指定して対局し、stdin の `stop` または EOF で停止します。stdout は JSON 状態通知専用です。
 
 ソースは MIT License。ゲームオアシスの GUI 契約と描画ライブラリーはホストが提供し、同梱 .NET ランタイムのライセンスは `licenses/` にあります。
+
+## 棋譜保存場所の通知
+
+コネクターを開くか対局を開始すると、`reports/oasischess-connector/record-folders.json` をロビーのデータフォルダーへ出力します。対応版の Game Oasis は［棋譜保存場所一覧］に表示します。対局を始めず出力するには、ホストに `--report-record-folders --config <JSON>` を指定します。
+
+ソースからビルドする場合は、隣に Game Oasis のリポジトリー `KifuwarabeGo2026` を配置します。共有出力コードを含むコミット `db5735c` 以降を使用してください。

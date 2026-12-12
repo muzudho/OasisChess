@@ -1,4 +1,5 @@
 {
+  "gameRecordFolders": { "relativeTo": "lobbyData", "file": "reports/oasischess-local/record-folders.json" },
   "schemaVersion": 1,
   "version": "0.2.0",
   "minimumGameOasisVersion": "4.6.0",
