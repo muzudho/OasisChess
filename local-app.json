@@ -1,7 +1,9 @@
 {
   "gameRecordFolders": { "relativeTo": "lobbyData", "file": "reports/oasischess-local/record-folders.json" },
   "schemaVersion": 1,
-  "version": "0.2.0",
+  "localLeagueGame": "Chess",
+  "gameRecordFolderKey": "Chess",
+  "version": "0.2.1",
   "minimumGameOasisVersion": "4.6.0",
   "id": "io.github.muzudho.oasischess.local-match",
   "title": "チェスローカルマッチ",

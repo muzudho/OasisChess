@@ -19,6 +19,8 @@ sealed class LocalMatch : IAsyncDisposable
     public List<string> UciMoves { get; } = [];
     public string Status { get; private set; } = "エンジン起動待ち（最大2分・停止できます）";
     public string? Result { get; private set; }
+    public string? RecordStorageError { get; private set; }
+    readonly bool reportRecordFailures;
     public string Termination { get; private set; } = "";
     public string DirectoryPath { get; }
     public bool EnginesStopped { get; private set; }
@@ -29,14 +31,21 @@ sealed class LocalMatch : IAsyncDisposable
     public int? ProcessId(bool white) => clients[white ? 0 : 1]?.ProcessId;
     internal static string DefaultRecordRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OasisChess", "LocalMatch", "Records");
 
-    public LocalMatch(MatchSettings settings)
+    public LocalMatch(MatchSettings settings, string? leagueRecordDirectory = null)
     {
         if (settings.White is null && settings.Black is null) throw new ArgumentException("一方以上のエンジンを選んでください。");
         if (settings.MoveMilliseconds is < 1 or > 600000 || settings.MaxPlies is < 1 or > 10000) throw new ArgumentException("対局設定の範囲外です。");
         this.settings = settings;
-        DirectoryPath = Path.Combine(settings.OutputDirectory ?? DefaultRecordRoot, started.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(DirectoryPath);
+        reportRecordFailures = leagueRecordDirectory is not null;
+        DirectoryPath = leagueRecordDirectory ?? Path.Combine(settings.OutputDirectory ?? DefaultRecordRoot, started.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
+        try { Directory.CreateDirectory(DirectoryPath); }
+        catch (Exception error) when (reportRecordFailures && (error is IOException or UnauthorizedAccessException))
+        {
+            RecordStorageError = error.Message;
+            return;
+        }
         Save();
+        if (RecordStorageError is not null) return;
         pending = Task.Run(async () =>
         {
             foreach (bool white in new[] { true, false })
@@ -55,7 +64,7 @@ sealed class LocalMatch : IAsyncDisposable
     public static string Text(Move m) => Move.Square(m.From) + Move.Square(m.To) + (m.Promotion == ' ' ? "" : char.ToLowerInvariant(m.Promotion));
     public void Tick()
     {
-        if (Result is not null) return;
+        if (Result is not null || RecordStorageError is not null) return;
         if (pending is { IsCompleted: false }) return;
         if (pending is not null)
         {
@@ -103,6 +112,14 @@ sealed class LocalMatch : IAsyncDisposable
     void Finish(string result, string reason) { Result = result; Termination = reason; Status = reason + "  " + result; Save(); }
     void Save()
     {
+        try { SaveRecord(); }
+        catch (Exception error) when (reportRecordFailures && (error is IOException or UnauthorizedAccessException))
+        {
+            RecordStorageError = error.Message;
+        }
+    }
+    void SaveRecord()
+    {
         static string Escape(string value) => value.Replace('\\', '/').Replace('"', '\'').Replace('\r', ' ').Replace('\n', ' ');
         var pgn = new StringBuilder();
         foreach (var tag in new[] { ("Event", "OasisChess Local Match"), ("Site", "Local"), ("Date", started.ToString("yyyy.MM.dd")), ("Round", "1"), ("White", Name(true)), ("Black", Name(false)), ("Result", Result ?? "*"), ("Termination", Termination) })
@@ -123,8 +140,12 @@ sealed class LocalMatch : IAsyncDisposable
     public ValueTask DisposeAsync() => new(shutdown ??= Shutdown());
     async Task Shutdown()
     {
-        Stop(); await WaitForWork();
+        if (RecordStorageError is null) Stop();
+        else cancellation.Cancel();
+        await WaitForWork();
         foreach (var client in clients) if (client is not null) await client.DisposeAsync();
-        EnginesStopped = true; if (saved) Save(); cancellation.Dispose();
+        EnginesStopped = true;
+        if (saved && RecordStorageError is null) Save();
+        cancellation.Dispose();
     }
 }

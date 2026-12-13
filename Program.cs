@@ -46,6 +46,11 @@ sealed class ChessWindow : Game
     static void Run(string[] args)
     {
         string? Option(string name) {int i=Array.IndexOf(args,name);return i>=0 && i+1<args.Length?args[i+1]:null;}
+        if (args is [LeagueGameRequest.Command, var leagueRequest])
+        {
+            Environment.ExitCode = LocalLeague.RunMatch(leagueRequest, LeagueMatchService.Play).GetAwaiter().GetResult();
+            return;
+        }
         if (args is ["--report-record-folders"]) { Environment.ExitCode = ReportLocalFolders() ? 0 : 1; return; }
         if(Option("--capture-room") is {} captureRoom)
         {
@@ -73,6 +78,13 @@ sealed class ChessWindow : Game
                 ReportLocalFolders(root: Option("--data-directory"));
                 settings=MatchSetup.Show(engines);if(settings is null)return;
                 ReportLocalFolders(settings.OutputDirectory, Option("--data-directory"));
+                if (args.Contains("--game-oasis-launch"))
+                {
+                    const string roomId = "local-app:io.github.muzudho.oasischess.local-match";
+                    var storage = GameOasis.Shared.GameRecords.GameRecordStorage.Read(roomId, "Chess");
+                    if (storage.TryUsePrimary(out var primary)) settings = settings with { OutputDirectory = primary };
+                    GameOasis.Shared.GameRecords.GameRecordStorage.ReportUsedDirectory(roomId, settings.OutputDirectory ?? LocalMatch.DefaultRecordRoot);
+                }
             }
         }
         if(args.Contains("--check"))
