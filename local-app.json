@@ -1,6 +1,7 @@
 {
   "gameRecordFolders": { "relativeTo": "lobbyData", "file": "reports/oasischess-local/record-folders.json" },
   "schemaVersion": 1,
+  "lobbyBadge": "UCI",
   "localLeagueGame": "Chess",
   "gameRecordFolderKey": "Chess",
   "version": "0.2.1",
